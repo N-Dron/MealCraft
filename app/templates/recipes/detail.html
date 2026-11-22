@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.title }} — MealCraft{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="margin-bottom:6px;">
+      <span class="badge badge-green">{{ recipe.category_name }}</span>
+      <span class="badge {% if recipe.is_public %}badge-blue{% else %}badge-gray{% endif %}">{{ 'Публичный рецепт' if recipe.is_public else 'Личный рецепт' }}</span>
+      <span class="text-muted" style="margin-left:8px;font-size:12px;">Автор: <b>{{ recipe.author_name }}</b> · Время: <b>{{ recipe.prep_time_min }} мин</b> · Порций: <b>{{ recipe.servings }}</b></span>
+    </div>
+    <h1>{{ recipe.title }}</h1>
+    {% if recipe.description %}<p class="subtitle">{{ recipe.description }}</p>{% endif %}
+  </div>
+  <div>
+    <a href="{{ url_for('recipes.list_recipes') }}" class="btn btn-outline">← К каталогу</a>
+    {% if can_modify %}
+    <a href="{{ url_for('recipes.edit_recipe', recipe_id=recipe.id) }}" class="btn btn-dark" style="margin-left:6px;">Редактировать</a>
+    <form method="post" action="{{ url_for('recipes.delete_recipe', recipe_id=recipe.id) }}" class="inline-form" style="margin-left:6px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger">Удалить</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="row">
+  <div class="col-8">
+    <div class="card">
+      <h2>Пищевая ценность (на 1 порцию)</h2>
+      <div class="row">
+        <div class="col-4"><div class="stat-card" style="margin-bottom:0;"><div class="stat-label">Калории</div><div class="stat-value stat-green">{{ recipe.calories_per_serving }} <span style="font-size:13px;">ккал</span></div></div></div>
+        <div class="col-4"><div class="stat-card" style="margin-bottom:0;"><div class="stat-label">Белки</div><div class="stat-value stat-blue">{{ recipe.protein_g }} <span style="font-size:13px;">г</span></div></div></div>
+        <div class="col-4"><div class="stat-card" style="margin-bottom:0;"><div class="stat-label">Жиры</div><div class="stat-value stat-amber">{{ recipe.fat_g }} <span style="font-size:13px;">г</span></div></div></div>
+        <div class="col-4"><div class="stat-card" style="margin-bottom:0;"><div class="stat-label">Углеводы</div><div class="stat-value">{{ recipe.carbs_g }} <span style="font-size:13px;">г</span></div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Ингредиенты (на {{ recipe.servings }} порц.)</h2>
+      <table class="data-table">
+        <thead><tr><th>Ингредиент</th><th>Отдел магазина</th><th style="text-align:right;">Количество</th></tr></thead>
+        <tbody>{% for ing in recipe.ingredients %}<tr><td><b>{{ ing.name }}</b></td><td><span class="badge badge-gray">{{ ing.category_group }}</span></td><td style="text-align:right;"><b>{{ ing.quantity }} {{ ing.unit }}</b></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="card"><h2>Пошаговое приготовление</h2><div style="white-space:pre-line;line-height:1.7;color:#1e293b;">{{ recipe.instructions }}</div></div>
+  </div>
+  <div class="col-3">
+    <div class="card" style="border-top:4px solid #10b981;">
+      <h2>Добавить в меню недели</h2>
+      <p class="subtitle" style="margin-bottom:14px;">Ингредиенты автоматически попадут в список покупок с учетом числа порций.</p>
+      <form method="post" action="{{ url_for('planner.add_to_plan') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <div class="form-group"><label>Неделя (понедельник)</label><input type="date" name="week_start" value="{{ current_week }}" required></div>
+        <div class="form-group"><label>День недели</label><select name="day_of_week">{% for dnum, dname in days_ru.items() %}<option value="{{ dnum }}">{{ dname }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Прием пищи</label><select name="meal_type">{% for mkey, mname in meal_types_ru.items() %}<option value="{{ mkey }}">{{ mname }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Количество порций</label><input type="number" name="servings" step="0.5" min="0.5" max="20" value="1" required></div>
+        <div class="form-group"><label>Заметка</label><input type="text" name="notes" placeholder="Например: приготовить с вечера"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Добавить в план</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

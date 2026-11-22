@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MealCraft — Планировщик питания и рецептов{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('recipes.list_recipes') if current_user else url_for('auth.login') }}" class="brand">
+        <div class="brand-logo">M</div>
+        <div><span class="brand-title">MealCraft</span><span class="brand-sub">Планировщик питания и рецептов</span></div>
+      </a>
+      {% if current_user %}
+      <nav class="nav-links">
+        <a class="nav-link {% if request.endpoint in ('recipes.list_recipes', 'recipes.recipe_detail', 'recipes.create_recipe', 'recipes.edit_recipe') %}active{% endif %}" href="{{ url_for('recipes.list_recipes') }}">Рецепты</a>
+        <a class="nav-link {% if request.endpoint == 'recipes.search_by_ingredients' %}active{% endif %}" href="{{ url_for('recipes.search_by_ingredients') }}">Поиск по продуктам</a>
+        <a class="nav-link {% if request.endpoint == 'planner.week_plan' %}active{% endif %}" href="{{ url_for('planner.week_plan') }}">Меню недели</a>
+        <a class="nav-link {% if request.endpoint == 'planner.shopping_list' %}active{% endif %}" href="{{ url_for('planner.shopping_list') }}">Список покупок</a>
+        {% if current_user.role == 'admin' %}
+        <a class="nav-link admin-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Админ-панель</a>
+        {% endif %}
+        <div class="user-pill">
+          <a href="{{ url_for('auth.profile') }}" class="user-name">
+            {{ current_user.username }}
+            <span class="role-badge {% if current_user.role == 'admin' %}role-admin{% else %}role-user{% endif %}">{{ 'ADMIN' if current_user.role == 'admin' else 'USER' }}</span>
+          </a>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline" style="background:#1e293b;color:#f8fafc;border-color:#475569;">Выйти</button>
+          </form>
+        </div>
+      </nav>
+      {% else %}
+      <nav class="nav-links">
+        <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">Вход</a>
+        <a class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}" href="{{ url_for('auth.register') }}">Регистрация</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

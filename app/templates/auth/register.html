@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — MealCraft{% endblock %}
+{% block content %}
+<div style="max-width:520px;margin:28px auto;">
+  <div class="card">
+    <h2>Регистрация нового пользователя</h2>
+    <p class="subtitle" style="margin-bottom:16px;">Пароль хранится в базе данных исключительно в виде солёного хеша PBKDF2-SHA256.</p>
+    <form method="post" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group"><label>Имя пользователя (3–50 символов)</label><input type="text" name="username" value="{{ form_values.username }}" required></div>
+      <div class="form-group"><label>Электронная почта</label><input type="email" name="email" value="{{ form_values.email }}" required></div>
+      <div class="form-group"><label>Пароль (от 8 символов, буквы и цифры)</label><input type="password" name="password" required></div>
+      <div class="form-group"><label>Подтверждение пароля</label><input type="password" name="password_confirm" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Создать аккаунт</button>
+    </form>
+    <p class="text-muted mt-12" style="text-align:center;font-size:13px;">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}"><b>Войти</b></a></p>
+  </div>
+</div>
+{% endblock %}

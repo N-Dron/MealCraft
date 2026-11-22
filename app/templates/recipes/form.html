@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактировать рецепт' if mode == 'edit' else 'Новый рецепт' }} — MealCraft{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ 'Редактирование рецепта' if mode == 'edit' else 'Создание нового рецепта' }}</h1></div><a href="{{ url_for('recipes.list_recipes') }}" class="btn btn-outline">Отмена</a></div>
+<div class="card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div class="col-8"><div class="form-group"><label>Название блюда *</label><input type="text" name="title" value="{{ recipe.title or '' }}" required></div></div>
+      <div class="col-3"><div class="form-group"><label>Категория *</label><select name="category_id">{% for cat in categories %}<option value="{{ cat.id }}" {% if recipe.category_id|string == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select></div></div>
+    </div>
+    <div class="form-group"><label>Краткое описание</label><input type="text" name="description" value="{{ recipe.description or '' }}"></div>
+    <div class="row">
+      <div class="col-4"><div class="form-group"><label>Время (мин)</label><input type="number" name="prep_time_min" value="{{ recipe.prep_time_min or 20 }}" required></div></div>
+      <div class="col-4"><div class="form-group"><label>Порций</label><input type="number" name="servings" value="{{ recipe.servings or 2 }}" required></div></div>
+      <div class="col-4"><div class="form-group"><label>Ккал / порц.</label><input type="number" name="calories_per_serving" value="{{ recipe.calories_per_serving or 350 }}" required></div></div>
+      <div class="col-4"><div class="form-group"><label>Б / Ж / У (г)</label><div style="display:flex;"><input type="number" step="0.1" name="protein_g" value="{{ recipe.protein_g or 20 }}"><input type="number" step="0.1" name="fat_g" value="{{ recipe.fat_g or 10 }}"><input type="number" step="0.1" name="carbs_g" value="{{ recipe.carbs_g or 30 }}"></div></div></div>
+    </div>
+    <h3>Состав ингредиентов</h3>
+    <datalist id="known-ingredients-list">{% for ki in known_ingredients %}<option value="{{ ki.name }}">{% endfor %}</datalist>
+    <div id="ingredients-container">
+      {% for ing in recipe_ingredients %}
+      <div class="row ing-row" style="margin-bottom:8px;">
+        <div class="col-3"><input type="text" name="ing_name" list="known-ingredients-list" value="{{ ing.name }}" required></div>
+        <div class="col-4" style="width:18%;"><input type="number" step="0.1" name="ing_qty" value="{{ ing.quantity }}" required></div>
+        <div class="col-4" style="width:16%;"><select name="ing_unit">{% for u in allowed_units %}<option value="{{ u }}" {% if ing.unit == u %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+        <div class="col-4" style="width:24%;"><select name="ing_group">{% for grp in ingredient_groups %}<option value="{{ grp }}" {% if ing.category_group == grp %}selected{% endif %}>{{ grp }}</option>{% endfor %}</select></div>
+        <div style="width:8%;padding:0 10px;"><button type="button" class="btn btn-outline btn-sm" onclick="removeIngredientRow(this)">✕</button></div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="addIngredientRow()" style="margin-bottom:16px;">+ Добавить ингредиент</button>
+    <template id="ingredient-row-template">
+      <div class="row ing-row" style="margin-bottom:8px;">
+        <div class="col-3"><input type="text" name="ing_name" list="known-ingredients-list" required></div>
+        <div class="col-4" style="width:18%;"><input type="number" step="0.1" name="ing_qty" value="100" required></div>
+        <div class="col-4" style="width:16%;"><select name="ing_unit">{% for u in allowed_units %}<option value="{{ u }}">{{ u }}</option>{% endfor %}</select></div>
+        <div class="col-4" style="width:24%;"><select name="ing_group">{% for grp in ingredient_groups %}<option value="{{ grp }}">{{ grp }}</option>{% endfor %}</select></div>
+        <div style="width:8%;padding:0 10px;"><button type="button" class="btn btn-outline btn-sm" onclick="removeIngredientRow(this)">✕</button></div>
+      </div>
+    </template>
+    <div class="form-group"><label>Пошаговые инструкции *</label><textarea name="instructions" rows="5" required>{{ recipe.instructions or '' }}</textarea></div>
+    <div class="form-group"><label><input type="checkbox" name="is_public" value="1" {% if recipe.is_public %}checked{% endif %} style="width:auto;margin-right:8px;">Сделать рецепт публичным</label></div>
+    <button type="submit" class="btn btn-primary">{{ 'Сохранить изменения' if mode == 'edit' else 'Создать рецепт' }}</button>
+  </form>
+</div>
+{% endblock %}

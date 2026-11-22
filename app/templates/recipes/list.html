@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Каталог рецептов — MealCraft{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Каталог рецептов</h1><p class="subtitle">Сохраняйте блюда с КБЖУ, фильтруйте по категориям и добавляйте в меню на неделю</p></div>
+  <div>
+    <a href="{{ url_for('recipes.search_by_ingredients') }}" class="btn btn-outline" style="margin-right:8px;">Подобрать по продуктам</a>
+    <a href="{{ url_for('recipes.create_recipe') }}" class="btn btn-primary">+ Добавить рецепт</a>
+  </div>
+</div>
+<div class="card">
+  <form method="get" action="{{ url_for('recipes.list_recipes') }}">
+    <div class="row">
+      <div class="col-3"><div class="form-group" style="margin-bottom:0;"><label>Поиск по названию или ингредиенту</label><input type="text" name="q" value="{{ filters.q }}" placeholder="Например: курица, творог, брокколи..."></div></div>
+      <div class="col-4"><div class="form-group" style="margin-bottom:0;"><label>Категория</label>
+        <select name="category_id"><option value="">Все категории</option>{% for cat in categories %}<option value="{{ cat.id }}" {% if filters.category_id == cat.id %}selected{% endif %}>{{ cat.name }} ({{ cat.recipes_count }})</option>{% endfor %}</select>
+      </div></div>
+      <div class="col-4"><div class="form-group" style="margin-bottom:0;"><label>Сортировка</label>
+        <select name="sort">
+          <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+          <option value="calories_asc" {% if filters.sort == 'calories_asc' %}selected{% endif %}>Калории (по возрастанию)</option>
+          <option value="calories_desc" {% if filters.sort == 'calories_desc' %}selected{% endif %}>Калории (по убыванию)</option>
+          <option value="protein_desc" {% if filters.sort == 'protein_desc' %}selected{% endif %}>Больше белка</option>
+          <option value="time_asc" {% if filters.sort == 'time_asc' %}selected{% endif %}>Быстрее приготовить</option>
+        </select>
+      </div></div>
+      <div class="col-4" style="width:16.6666%;"><div class="form-group" style="margin-bottom:0;"><label>Показать</label>
+        <select name="scope"><option value="accessible" {% if filters.scope == 'accessible' %}selected{% endif %}>Доступные</option><option value="mine" {% if filters.scope == 'mine' %}selected{% endif %}>Только мои</option></select>
+      </div></div>
+    </div>
+    <div style="margin-top:12px;">
+      <button type="submit" class="btn btn-dark btn-sm">Применить фильтры</button>
+      <a href="{{ url_for('recipes.list_recipes') }}" class="btn btn-outline btn-sm" style="margin-left:6px;">Сбросить</a>
+      <span class="text-muted" style="margin-left:14px;font-size:12px;">Найдено рецептов: <b>{{ recipes|length }}</b></span>
+    </div>
+  </form>
+</div>
+{% if not recipes %}
+<div class="card" style="text-align:center;padding:36px;"><h3>Рецепты не найдены</h3><a href="{{ url_for('recipes.create_recipe') }}" class="btn btn-primary">Создать рецепт</a></div>
+{% else %}
+<div class="row">
+  {% for rec in recipes %}
+  <div class="col-3">
+    <div class="recipe-card">
+      <div class="recipe-top">
+        <span class="badge badge-green">{{ rec.category_name }}</span>
+        <span class="badge {% if rec.is_public %}badge-blue{% else %}badge-gray{% endif %}">{{ 'Публичный' if rec.is_public else 'Личный' }}</span>
+      </div>
+      <div class="recipe-title"><a href="{{ url_for('recipes.recipe_detail', recipe_id=rec.id) }}" style="color:#0f172a;">{{ rec.title }}</a></div>
+      <p class="recipe-desc">{{ rec.description or 'Домашний рецепт с расчётом пищевой ценности.' }}</p>
+      <div class="macro-bar">
+        <div class="macro-item"><b>{{ rec.calories_per_serving }}</b><span>ккал</span></div>
+        <div class="macro-item"><b>{{ rec.protein_g }} г</b><span>белки</span></div>
+        <div class="macro-item"><b>{{ rec.fat_g }} г</b><span>жиры</span></div>
+        <div class="macro-item"><b>{{ rec.carbs_g }} г</b><span>углеводы</span></div>
+        <div class="macro-item"><b>{{ rec.prep_time_min }} м</b><span>время</span></div>
+      </div>
+      <div class="ing-tags">{% for ing in rec.ingredients[:4] %}<span class="ing-tag">{{ ing.name }}</span>{% endfor %}{% if rec.ingredients|length > 4 %}<span class="ing-tag">+{{ rec.ingredients|length - 4 }}</span>{% endif %}</div>
+      <div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;border-top:1px solid #f1f5f9;padding-top:10px;">
+        <span class="text-muted" style="font-size:12px;">Автор: {{ rec.author_name }} · {{ rec.servings }} порц.</span>
+        <a href="{{ url_for('recipes.recipe_detail', recipe_id=rec.id) }}" class="btn btn-sm btn-outline">Открыть →</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

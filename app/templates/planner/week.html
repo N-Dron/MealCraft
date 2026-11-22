@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Меню на неделю — MealCraft{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Планировщик меню на неделю</h1><p class="subtitle">Неделя: <b>{{ schedule.week_label }}</b> · Дневная цель: <b>{{ current_user.daily_calorie_goal }} ккал</b></p></div>
+  <div>
+    <a href="{{ url_for('planner.week_plan', week=schedule.prev_week) }}" class="btn btn-outline btn-sm">← Пред. неделя</a>
+    <a href="{{ url_for('planner.week_plan', week=schedule.next_week) }}" class="btn btn-outline btn-sm" style="margin-left:4px;">След. неделя →</a>
+    <a href="{{ url_for('planner.shopping_list', week=schedule.week_start) }}" class="btn btn-primary btn-sm" style="margin-left:8px;">Сформировать список покупок →</a>
+  </div>
+</div>
+<div class="row">
+  <div class="col-4"><div class="stat-card"><div class="stat-label">Блюд в плане</div><div class="stat-value">{{ schedule.totals.meals_count }}</div></div></div>
+  <div class="col-4"><div class="stat-card"><div class="stat-label">Среднее за день</div><div class="stat-value stat-green">{{ schedule.totals.avg_daily_calories }} <span style="font-size:14px;">ккал</span></div></div></div>
+  <div class="col-4"><div class="stat-card"><div class="stat-label">Итого за неделю</div><div class="stat-value stat-blue">{{ schedule.totals.calories }} <span style="font-size:14px;">ккал</span></div></div></div>
+  <div class="col-4"><div class="stat-card"><div class="stat-label">Б / Ж / У за неделю</div><div class="stat-value" style="font-size:17px;margin-top:10px;">{{ schedule.totals.protein }} / {{ schedule.totals.fat }} / {{ schedule.totals.carbs }} г</div></div></div>
+</div>
+<div class="card">
+  <h3>Быстрое добавление блюда в план недели</h3>
+  <form method="post" action="{{ url_for('planner.add_to_plan') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="week_start" value="{{ schedule.week_start }}">
+    <div class="row">
+      <div class="col-3"><select name="recipe_id">{% for r in available_recipes %}<option value="{{ r.id }}">{{ r.title }} ({{ r.calories_per_serving }} ккал)</option>{% endfor %}</select></div>
+      <div class="col-4" style="width:16%;"><select name="day_of_week">{% for dnum, dname in days_ru.items() %}<option value="{{ dnum }}">{{ dname }}</option>{% endfor %}</select></div>
+      <div class="col-4" style="width:16%;"><select name="meal_type">{% for mkey, mname in meal_types_ru.items() %}<option value="{{ mkey }}">{{ mname }}</option>{% endfor %}</select></div>
+      <div class="col-4" style="width:13%;"><input type="number" name="servings" step="0.5" value="1"></div>
+      <div class="col-4" style="width:21%;"><button type="submit" class="btn btn-primary" style="width:100%;">+ В меню</button></div>
+    </div>
+  </form>
+</div>
+{% for day in schedule.days %}
+<div class="day-card">
+  <div class="day-header">
+    <div><span class="day-title">{{ day.day_name }}</span><span class="day-date">{{ day.date_str }}</span></div>
+    <div style="font-size:12px;"><b>{{ day.totals.calories }} ккал</b>
+      <div class="progress-track"><div class="progress-fill" style="width:{{ [100, day.totals.goal_pct]|min }}%;"></div></div>
+      <span class="text-muted">Б: {{ day.totals.protein }}г · Ж: {{ day.totals.fat }}г · У: {{ day.totals.carbs }}г</span>
+    </div>
+  </div>
+  <table class="slot-table"><tr>
+    {% for mkey, mlabel in meal_types_ru.items() %}
+    <td>
+      <div class="slot-label">{{ mlabel }}</div>
+      {% for item in day.slots[mkey] %}
+      <div class="meal-chip">
+        <a href="{{ url_for('recipes.recipe_detail', recipe_id=item.recipe_id) }}" class="meal-chip-title">{{ item.recipe_title }}</a>
+        <div class="meal-chip-meta">{{ item.servings }} порц. · <b>{{ item.total_calories }} ккал</b> (Б {{ item.total_protein }}г)</div>
+        {% if item.notes %}<div class="meal-chip-meta" style="font-style:italic;">{{ item.notes }}</div>{% endif %}
+        <form method="post" action="{{ url_for('planner.delete_from_plan', item_id=item.id) }}" style="margin-top:4px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:11px;color:#dc2626;">Убрать</button>
+        </form>
+      </div>
+      {% else %}<div class="text-muted" style="font-size:11px;">— не запланировано</div>{% endfor %}
+    </td>
+    {% endfor %}
+  </tr></table>
+</div>
+{% endfor %}
+{% endblock %}

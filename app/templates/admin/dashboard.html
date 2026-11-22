@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Панель администратора — MealCraft{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Панель администратора</h1><p class="subtitle">Управление пользователями, ролями (RBAC), справочником категорий и модерация всех рецептов</p></div>
+  <span class="badge badge-amber" style="font-size:12px;padding:6px 12px;">Доступ: Администратор</span>
+</div>
+<div class="row">
+  <div class="col-3"><div class="stat-card"><div class="stat-label">Пользователей</div><div class="stat-value">{{ users|length }}</div></div></div>
+  <div class="col-3"><div class="stat-card"><div class="stat-label">Всего рецептов в БД</div><div class="stat-value stat-green">{{ all_recipes|length }}</div></div></div>
+  <div class="col-3"><div class="stat-card"><div class="stat-label">Категорий блюд</div><div class="stat-value stat-blue">{{ categories|length }}</div></div></div>
+</div>
+<div class="card">
+  <h2>Управление пользователями и правами доступа</h2>
+  <table class="data-table">
+    <thead><tr><th>ID</th><th>Пользователь</th><th>Email</th><th>Рецептов</th><th>Позиций в меню</th><th>Статус и роль</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>#{{ u.id }}</td><td><b>{{ u.username }}</b></td><td>{{ u.email }}</td><td>{{ u.recipes_count }}</td><td>{{ u.plan_items_count }}</td>
+        <td>
+          {% if u.id == current_user.id %}<span class="badge badge-amber">ADMIN (текущий)</span>{% else %}
+          <form method="post" action="{{ url_for('admin.update_user', user_id=u.id) }}" style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="role" style="width:110px;padding:4px 8px;margin-right:6px;font-size:12px;"><option value="user" {% if u.role == 'user' %}selected{% endif %}>user</option><option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option></select>
+            <select name="is_active" style="width:130px;padding:4px 8px;margin-right:6px;font-size:12px;"><option value="1" {% if u.is_active %}selected{% endif %}>Активен</option><option value="0" {% if not u.is_active %}selected{% endif %}>Заблокирован</option></select>
+            <button type="submit" class="btn btn-dark btn-sm">Применить</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-2"><div class="card"><h2>Добавить категорию блюд</h2>
+    <form method="post" action="{{ url_for('admin.create_category') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group"><label>Название категории</label><input type="text" name="name" placeholder="Например: Выпечка" required></div>
+      <div class="form-group"><label>Описание</label><input type="text" name="description" placeholder="Краткое описание категории"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Добавить категорию</button>
+    </form>
+  </div></div>
+  <div class="col-2"><div class="card"><h2>Все рецепты в системе (включая приватные)</h2>
+    <table class="data-table"><thead><tr><th>Рецепт</th><th>Автор</th><th>Доступ</th><th></th></tr></thead>
+      <tbody>{% for r in all_recipes %}<tr><td><b>{{ r.title }}</b></td><td>{{ r.author_name }}</td><td><span class="badge {% if r.is_public %}badge-blue{% else %}badge-gray{% endif %}">{{ 'Публ.' if r.is_public else 'Личн.' }}</span></td><td><a href="{{ url_for('recipes.recipe_detail', recipe_id=r.id) }}" class="btn btn-outline btn-sm">Открыть</a></td></tr>{% endfor %}</tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

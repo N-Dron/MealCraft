@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Список покупок — MealCraft{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Список покупок на неделю</h1><p class="subtitle">Сформирован автоматически на основе меню <b>{{ shopping.week_label }}</b> с пересчетом порций и объединением единиц</p></div>
+  <div>
+    <a href="{{ url_for('planner.week_plan', week=shopping.week_start) }}" class="btn btn-outline">← Назад к меню</a>
+    <button type="button" class="btn btn-primary" style="margin-left:8px;" onclick="copyShoppingList()">Скопировать список</button>
+  </div>
+</div>
+<div class="row">
+  <div class="col-3"><div class="stat-card"><div class="stat-label">Всего позиций</div><div class="stat-value">{{ shopping.total_items }}</div></div></div>
+  <div class="col-3"><div class="stat-card"><div class="stat-label">Уже куплено</div><div class="stat-value stat-green">{{ shopping.checked_count }}</div></div></div>
+  <div class="col-3"><div class="stat-card"><div class="stat-label">Осталось купить</div><div class="stat-value stat-amber">{{ shopping.total_items - shopping.checked_count }}</div></div></div>
+</div>
+<div class="row">
+  {% for group_name, items in shopping.groups.items() %}
+  <div class="col-2"><div class="card">
+    <div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:8px;">
+      <h2 style="margin:0;font-size:16px;">{{ group_name }}</h2><span class="badge badge-gray">{{ items|length }} поз.</span>
+    </div>
+    {% for item in items %}
+    <div class="shop-item {% if item.is_checked %}checked{% endif %}" data-name="{{ item.name }}" data-qty="{{ item.quantity }} {{ item.unit }}">
+      <div>
+        <form method="post" action="{{ url_for('planner.toggle_shopping_item') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="week_start" value="{{ shopping.week_start }}">
+          <input type="hidden" name="ingredient_id" value="{{ item.ingredient_id }}"><input type="hidden" name="unit" value="{{ item.base_unit }}">
+          <button type="submit" class="btn btn-sm {% if item.is_checked %}btn-primary{% else %}btn-outline{% endif %}" style="margin-right:8px;padding:3px 8px;">{{ '✓' if item.is_checked else '○' }}</button>
+        </form>
+        <b>{{ item.name }}</b>
+        <div class="text-muted" style="font-size:11px;margin-left:34px;">Для блюд: {{ item.recipes|join(', ') }}</div>
+      </div>
+      <div class="shop-qty">{{ item.quantity }} {{ item.unit }}</div>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endfor %}
+</div>
+{% endblock %}
