@@ -51,3 +51,30 @@ def test_logout_clears_session(client):
     assert client.post("/logout", follow_redirects=False).status_code == 302
     after = client.get("/recipes", follow_redirects=False)
     assert after.status_code == 302 and "/login" in after.headers["Location"]
+
+
+def test_csrf_protection_blocks_post_without_token(app):
+    """Проверяет, что при включённой CSRF-защите POST-запрос формы без токена отклоняется (403)."""
+    app.config["WTF_CSRF_ENABLED"] = True
+    try:
+        csrf_client = app.test_client()
+        # Без csrf_token сервер должен вернуть 403 Forbidden
+        blocked = csrf_client.post(
+            "/login",
+            data={"identifier": "chef@mealcraft.local", "password": "UserPass123"},
+        )
+        assert blocked.status_code == 403
+
+        # Получаем страницу /login, извлекаем сгенерированный csrf_token и отправляем корректный запрос
+        page = csrf_client.get("/login").get_data(as_text=True)
+        marker = 'name="csrf_token" value="'
+        start = page.index(marker) + len(marker)
+        token = page[start : page.index('"', start)]
+        allowed = csrf_client.post(
+            "/login",
+            data={"csrf_token": token, "identifier": "chef@mealcraft.local", "password": "UserPass123"},
+            follow_redirects=False,
+        )
+        assert allowed.status_code == 302
+    finally:
+        app.config["WTF_CSRF_ENABLED"] = False

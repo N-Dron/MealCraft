@@ -18,14 +18,14 @@
 - **Администратор (`admin`):** все права пользователя + управление пользователями, ролями, категориями и модерация всех рецептов.
 
 ## Технологический стек
-Python 3.13, Flask 3.1, Werkzeug, Jinja2, SQLite 3 (SQL-миграции), HTML5/CSS3/JS (без CDN), pytest, GigaIDE, Git/GitVerse.
+Python 3.13, Flask 3.1, Werkzeug, Jinja2, SQLite 3 (SQL-миграции), HTML5/CSS3/JS (без CDN), pytest, GigaIDE, Git/GitHub (https://github.com/N-Dron/MealCraft).
 
 ## Переменные окружения
 Шаблон в `.env.example`: `FLASK_ENV`, `SECRET_KEY`, `DATABASE_URL`, `HOST`, `PORT`. Реальные секреты не хранятся в Git.
 
 ## Установка
 ```bash
-git clone <url-репозитория>
+git clone https://github.com/N-Dron/MealCraft.git
 cd MealCraft
 python -m venv .venv
 .venv\Scripts\Activate.ps1

@@ -105,3 +105,14 @@
 ```
 ### Связанный коммит
 `docs: finalize README, agents rules and prompt journal`
+
+## P-011. Финальный аудит перед защитой и публикация на GitHub
+**Дата:** 2026-12-19  |  **Роль агента:** рецензент кода / тестировщик  |  **Этап:** финальная проверка и публикация
+### Промпт
+```text
+Проведи финальный аудит репозитория перед публикацией на GitHub: убери демонстрационные пароли из шаблона login.html (правило 7), пропиши реальный URL репозитория https://github.com/N-Dron/MealCraft в README.md, добавь отдельные интеграционные тесты на реальную работу CSRF-защиты (403 без токена) и обработку ошибок целостности БД (FK violation -> 400).
+```
+### Результат
+Из `app/templates/auth/login.html` удалены захардкоженные демо-пароли (оставлена ссылка на `seed.py` и `README.md`), в `README.md` добавлена реальная ссылка на репозиторий GitHub, в `tests/integration/` добавлены тесты `test_csrf_protection_blocks_post_without_token` и `test_database_foreign_key_error_handled_gracefully` (всего 21 тест).
+### Связанный коммит
+`fix: remove demo passwords from login template, add CSRF and DB error tests`

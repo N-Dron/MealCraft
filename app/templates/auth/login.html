@@ -14,9 +14,8 @@
           <li>Автоматическая агрегация продуктов в список покупок</li>
         </ul>
         <div class="demo-box">
-          <b>Демонстрационные учетные записи:</b><br>
-          Пользователь: <code>chef@mealcraft.local</code> / <code>UserPass123</code><br>
-          Администратор: <code>admin@mealcraft.local</code> / <code>AdminPass123</code>
+          <b>Безопасный доступ и локальная демонстрация:</b><br>
+          Пароли хранятся исключительно в виде криптографических хешей <code>PBKDF2-SHA256</code>. Тестовые учётные записи инициализируются скриптом <code>seed.py</code> (логины и роли описаны в <code>README.md</code>).
         </div>
       </div>
     </div>
@@ -27,7 +26,7 @@
         <form method="post" action="{{ url_for('auth.login') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
-          <div class="form-group"><label for="identifier">Логин или Email</label><input type="text" id="identifier" name="identifier" value="{{ identifier }}" placeholder="chef@mealcraft.local" required></div>
+          <div class="form-group"><label for="identifier">Логин или Email</label><input type="text" id="identifier" name="identifier" value="{{ identifier }}" placeholder="Введите логин или email" required></div>
           <div class="form-group"><label for="password">Пароль</label><input type="password" id="password" name="password" placeholder="Введите пароль" required></div>
           <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Войти в систему</button>
         </form>

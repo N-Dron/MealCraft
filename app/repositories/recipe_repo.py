@@ -187,9 +187,12 @@ class RecipeRepository:
             self._replace_ingredients(recipe_id, ingredients)
             self.conn.commit()
             return recipe_id
+        except sqlite3.IntegrityError as exc:
+            self.conn.rollback()
+            raise DatabaseError("Ошибка целостности данных: указана несуществующая категория или некорректные параметры.") from exc
         except sqlite3.Error as exc:
             self.conn.rollback()
-            raise DatabaseError(f"Не удалось сохранить рецепт: {exc}") from exc
+            raise DatabaseError("Не удалось сохранить рецепт из-за внутренней ошибки базы данных.") from exc
 
     def update_recipe(self, recipe_id: int, data: dict, ingredients: list[dict]) -> None:
         try:
@@ -211,9 +214,12 @@ class RecipeRepository:
             )
             self._replace_ingredients(recipe_id, ingredients)
             self.conn.commit()
+        except sqlite3.IntegrityError as exc:
+            self.conn.rollback()
+            raise DatabaseError("Ошибка целостности данных при обновлении рецепта.") from exc
         except sqlite3.Error as exc:
             self.conn.rollback()
-            raise DatabaseError(f"Не удалось обновить рецепт: {exc}") from exc
+            raise DatabaseError("Не удалось обновить рецепт из-за внутренней ошибки базы данных.") from exc
 
     def _replace_ingredients(self, recipe_id: int, ingredients: list[dict]) -> None:
         self.conn.execute("DELETE FROM recipe_ingredients WHERE recipe_id = ?", (recipe_id,))

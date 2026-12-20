@@ -66,6 +66,8 @@ def verify_csrf_token() -> None:
     if not current_app.config.get("WTF_CSRF_ENABLED", True):
         return
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        # Программный JSON API (/api/v1/*) используется для интеграционных клиентов
+        # и дополнительно защищён политикой cookie SameSite=Lax + HttpOnly.
         if request.path.startswith("/api/"):
             return
         expected = session.get("_csrf_token", "")

@@ -65,3 +65,23 @@ def test_search_by_ingredients_ranks_results(client):
     assert resp.status_code == 200
     body = resp.get_data(as_text=True)
     assert "Куриная грудка с гречкой и брокколи" in body and "Совпадение:" in body
+
+
+def test_database_foreign_key_error_handled_gracefully(client):
+    """Проверяет корректную обработку ошибки внешнего ключа БД (FK violation -> 400 без падения сервера)."""
+    login_as(client, "chef@mealcraft.local", "UserPass123")
+    resp = client.post(
+        "/api/v1/recipes",
+        json={
+            "title": "Блюдо с несуществующей категорией",
+            "category_id": 99999,
+            "prep_time_min": 20,
+            "servings": 2,
+            "calories_per_serving": 300,
+            "instructions": "Подробная инструкция приготовления для проверки FK.",
+            "ingredients": [{"name": "Картофель", "quantity": 200, "unit": "г"}],
+        },
+    )
+    assert resp.status_code == 400
+    payload = resp.get_json()
+    assert "error" in payload
